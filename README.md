@@ -3,8 +3,10 @@
 By Jeffrey Dyer. Explore 1,193 solar eclipses worldwide from 1601 through 2100.
 
 <!-- coolcode:guide -->
-Start in Montréal on April 8, 2024. Jump to the start of totality, then switch to Halifax and compare how much Sun remains. Replay the moving shadow, pick a city or enter coordinates. The local list finds previous and future total eclipses around a date you choose. Times are approximate Universal Time. Follow NASA’s eye safety guidance for observing a real eclipse.
+Start in Montréal on April 8, 2024. Jump to the start of totality, then switch to Halifax and compare how much Sun remains. Replay the moving shadow, pick a city or enter coordinates. The local list finds previous and future total eclipses around a date you choose. Times are approximate Universal Time. For city selections and examples in 1900–2050 the browser also estimates local civil time. Open that instant in Clock Changes to compare clocks. Follow NASA’s eye safety guidance for observing a real eclipse.
 <!-- /coolcode:guide -->
+
+An incoming `#year=1979` link opens the largest locally visible obscuration in that year, or the first global event if none is visible locally. The share link then records the exact event. Browser time zone editions can differ from the pinned Clock Changes release. Arbitrary map points have no inferred civil zone.
 
 ## Evidence
 

@@ -4,6 +4,8 @@ from playwright.sync_api import expect
 def check(p, out, width):
     l = p.locator
     expect(l("#type")).to_contain_text("Total")
+    expect(l("#civil")).to_contain_text("America/Toronto")
+    assert "zone=America%2FToronto" in l("#clock").get_attribute("href")
     p.screenshot(path=out / f"{width}.png")
     l("#examples button").nth(1).click()
     expect(l("#amount")).to_contain_text("98.4%")

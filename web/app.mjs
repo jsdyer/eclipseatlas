@@ -102,7 +102,48 @@ async function start() {
     end,
     whole = false,
     frame = 0;
-  let places = [];
+  let places = [],
+    civil = null;
+  const exampleZones = [
+    "America/Toronto",
+    "America/Halifax",
+    "America/Vancouver",
+    "America/Winnipeg",
+    "America/Denver",
+    "America/Halifax",
+  ];
+  function setZone() {
+    const zone =
+      places.find((p) => p.code === id && p.a === lat && p.b === lon)?.zone ||
+      exampleZones[examples.findIndex((x) => x[1] === lat && x[2] === lon)];
+    civil = null;
+    if (zone)
+      try {
+        civil = {
+          zone,
+          format: new Intl.DateTimeFormat("en-CA", {
+            timeZone: zone,
+            dateStyle: "medium",
+            timeStyle: "medium",
+            hourCycle: "h23",
+          }),
+        };
+      } catch {}
+  }
+  function localClock() {
+    const at = Math.round(ut(e, t)),
+      ok = civil && at >= -2208988800 && at < 2556144000;
+    $("civil").textContent = ok
+      ? civil.format.format(at * 1000) +
+        " · " +
+        civil.zone +
+        " (approximate, using your browser’s time zone rules)"
+      : "";
+    $("clock").hidden = !ok;
+    if (ok)
+      $("clock").href =
+        "/clockchanges/#" + new URLSearchParams({ zone: civil.zone, at });
+  }
   for (const a of events)
     $("event").add(new Option(a.date + " · " + names[a.kind], a.date));
   for (let y = 1601; y < 2100; y += 100)
@@ -144,6 +185,7 @@ async function start() {
       "°" +
       (s.alt <= 0 ? " · below the horizon" : "");
     $("stamp").textContent = stamp(e, t);
+    localClock();
     $("slide").value = Math.round((10000 * (t - start)) / (end - start));
     $("slide").setAttribute("aria-valuetext", stamp(e, t));
     const a = centre(p);
@@ -185,6 +227,8 @@ async function start() {
       events.find((a) => a.date === date) ||
       events.find((a) => a.date === "2024-04-08");
     $("event").value = e.date;
+    $("countsLink").href =
+      "/datadrawer/?card=eclipses&at=" + e.date.slice(0, 4) + "-01";
     r = visible.find((v) => v.e === e);
     whole = world || !r;
     $("place").textContent = place + " · " + lat + "°, " + lon + "°";
@@ -370,6 +414,7 @@ async function start() {
       examples.find((x) => x[1] === lat && x[2] === lon)?.[4] ||
       "Selected point";
     id = placeId;
+    setZone();
     $("lat").value = lat;
     $("lon").value = lon;
     o = observer(lat, lon);
@@ -383,6 +428,13 @@ async function start() {
     $("century").value = "";
     totals();
     table();
+    if (/^\d{4}$/.test(date)) {
+      const matches = visible
+        .filter((x) => x.e.date.startsWith(date))
+        .sort((a, b) => b.cover - a.cover);
+      date =
+        matches[0]?.e.date || events.find((x) => x.date.startsWith(date))?.date;
+    }
     show(date, world, position);
   }
   for (const [label, a, b, date, title] of examples)
@@ -444,7 +496,7 @@ async function start() {
     ok ? q.get("lat") : examples[0][1],
     ok ? q.get("lon") : examples[0][2],
     "",
-    q.get("date"),
+    q.get("date") || q.get("year"),
     q.get("id") || "",
     q.get("world") === "1",
     q.has("t") ? Number(q.get("t")) : null,
@@ -457,11 +509,14 @@ async function start() {
         a,
         b,
         code,
+        zone,
       }),
     );
     const saved = places.find(
       (p) => p.code === id && p.a === lat && p.b === lon,
     );
+    setZone();
+    localClock();
     if (saved) {
       place = saved.label;
       $("near").textContent = "Eclipse history · " + place;
