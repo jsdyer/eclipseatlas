@@ -1,40 +1,251 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
-</head>
-<body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+<html lang="en-CA" data-theme="custom">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="{{DESCRIPTION}}" />
+    <title>Find past and future solar eclipses by location · CoolCode</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+    {{VISIT_COUNTER}}
+  </head>
+  <body data-tool-id="{{TOOL_ID}}">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a href="https://coolcode.ca/">← CoolCode.ca</a
+      ><a href="{{SOURCE_URL}}">Source code</a>
+    </header>
+    <main id="main">
+      <h1>{{TITLE}}</h1>
+      <p class="intro">{{DESCRIPTION}}</p>
+      {{COMMITMENTS}}
+      <p id="error" role="alert"></p>
+      <div id="examples" class="row" aria-label="Examples"></div>
+      <section class="box controls">
+        <div>
+          <label
+            >Town or city<input
+              type="search"
+              id="find"
+              placeholder="Find a place…"
+              autocomplete="off"
+          /></label>
+          <div id="matches"></div>
+        </div>
+        <form class="row" id="coordinates">
+          <label
+            >Latitude<input
+              type="number"
+              id="lat"
+              step="any"
+              min="-90"
+              max="90"
+              required /></label
+          ><label
+            >Longitude east<input
+              type="number"
+              id="lon"
+              step="any"
+              min="-180"
+              max="180"
+              required /></label
+          ><button>Use coordinates</button>
+        </form>
+        <div>
+          <label
+            >Solar eclipse anywhere on Earth<select id="event"></select
+          ></label>
+        </div>
+      </section>
+      <div class="stage">
+        <section class="box disc">
+          <div class="tag" id="place">Montréal, Canada</div>
+          <h2 id="type">April 8, 2024</h2>
+          <svg
+            id="sky"
+            viewBox="0 0 360 262"
+            role="img"
+            aria-label="Simulated overlap of the Sun and Moon"
+          >
+            <defs>
+              <radialGradient id="fire">
+                <stop stop-color="#fff6b8" />
+                <stop offset=".78" stop-color="#ffd060" />
+                <stop offset="1" stop-color="#fa9536" />
+              </radialGradient>
+              <radialGradient id="halo">
+                <stop offset=".42" stop-color="#fff3ca" stop-opacity=".75" />
+                <stop offset="1" stop-color="#684396" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="180" cy="130" r="155" fill="url(#halo)" />
+            <circle cx="180" cy="130" r="88" fill="url(#fire)" />
+            <circle
+              id="moon"
+              cx="180"
+              cy="130"
+              r="90"
+              fill="#09091a"
+              stroke="#363044"
+              stroke-width=".7"
+            />
+            <text x="12" y="20" fill="#d7d0ef" font-size="13">N ↑</text>
+            <text x="12" y="245" fill="#d7d0ef" font-size="13">E ←</text>
+          </svg>
+          <strong id="amount"></strong>
+          <div id="height"></div>
+          <small>Geometric simulation · celestial north up</small>
+        </section>
+        <section class="box globe">
+          <div class="tag">The shadow at this instant</div>
+          <h2 id="stamp"></h2>
+          <svg
+            id="map"
+            viewBox="0 0 720 360"
+            role="img"
+            aria-label="World map with selected location, shadow and central track"
+          ></svg>
+          <p class="key">
+            <span>◆ Selected point</span> <span>━ Centre track</span>
+            <span>● Partial shadow</span>
+          </p>
+          <small
+            >Tap a place on the map for a rough location, or enter coordinates
+            above. The shaded area samples the shadow every 2°. The narrow
+            central track shows the axis where it reaches Earth. Its drawn width
+            is symbolic.</small
+          >
+        </section>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
+      <section class="box playback">
+        <div class="row">
+          <button id="play" class="primary">Replay</button
+          ><button id="peak">Local peak</button
+          ><button id="whole" aria-pressed="false">Full world replay</button
+          ><a id="share" href="./">Link to this view</a>
+        </div>
+        <label
+          >Move through the eclipse<input
+            id="slide"
+            type="range"
+            min="0"
+            max="10000"
+        /></label>
+        <div class="ends"><small id="from"></small><small id="to"></small></div>
+        <p id="summary"></p>
+        <div class="row" id="contacts"></div>
+        <p class="safety">
+          These estimates are for exploring history. For real observing, follow
+          <a href="https://science.nasa.gov/eclipses/safety/"
+            >NASA’s eclipse eye safety guidance</a
+          >. Never use this simulation to decide when to remove protection.
+        </p>
+      </section>
+      <section class="box">
+        <h2 id="near"></h2>
+        <div class="row">
+          <label
+            >Look around this date<input
+              type="date"
+              id="anchor"
+              min="1601-01-01"
+              max="2100-12-31"
+          /></label>
+          <div id="totals" class="row"></div>
+        </div>
+        <p id="counts"></p>
+        <div class="row">
+          <label
+            >Visible here<select id="filter">
+              <option value="">All types</option>
+              <option>Total</option>
+              <option>Annular</option>
+              <option>Partial</option>
+            </select></label
+          ><label
+            >Century<select id="century">
+              <option value="">All 500 years</option>
+            </select></label
+          ><button id="surprise">Random local eclipse</button>
+        </div>
+        <p>
+          Each mark is an eclipse. Taller marks cover more of the Sun. Choose a
+          mark or a date in the table.
+        </p>
+        <svg
+          id="history"
+          viewBox="0 0 760 144"
+          role="img"
+          aria-label="Eclipse coverage by year"
+        ></svg>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>NASA date</th>
+                <th>Local type</th>
+                <th>Disc covered at peak</th>
+                <th>Peak UT</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section>
+        <h2>Check this prediction</h2>
+        <p id="source"></p>
+        <p>
+          Eclipse Predictions by Fred Espenak (NASA's GSFC).
+          <a href="https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html"
+            >Five Millennium Catalog and numerical elements</a
+          >. This edition covers 1601–2100. Times are approximate Universal Time
+          (UT). The event label uses NASA’s catalogue date. The local calendar
+          date can differ.
+        </p>
+        <details>
+          <summary>How the calculation works and where it is uncertain</summary>
+          <p>
+            We project a sea-level observer on an oblate Earth into the plane of
+            the Moon’s shadow. The intersecting areas of two circular discs give
+            the fraction of the Sun covered. Local results use the interval with
+            the Sun’s centre above a flat geometric horizon. The global replay
+            can also show overlap below your horizon.
+          </p>
+          <p>
+            Mountains, atmospheric refraction, weather and the Moon’s uneven
+            limb are omitted. Timing depends on NASA’s estimate of Earth’s
+            rotation. The path edge, grazing events and polar horizon crossings
+            can be especially uncertain. Very short or split windows around the
+            horizon may be missed. Check a specialist prediction before
+            travelling.
+          </p>
+        </details>
+        <p>
+          City centres are adapted from
+          <a href="https://download.geonames.org/export/dump/"
+            >GeoNames cities500</a
+          >
+          under
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          Coastlines are simplified from
+          <a href="https://www.naturalearthdata.com/">Natural Earth</a>.
+          Searches and coordinates stay in your browser. Shared links include
+          the selected coordinates and time.
+        </p>
+      </section>
+      <nav class="tools">
+        <a href="/datadrawer/?card=eclipses">Five centuries in one chart</a
+        ><a href="/nightfinder/">Plan a night under the stars</a
+        ><a href="/clockchanges/">Explore local clock changes</a>
+      </nav>
+
+      <!-- common-use-links -->
+      <footer>
+        By Jeffrey Dyer · {{ISSUE_LINK}} ·
+        <a href="/datadrawer/">Shuffle historical charts</a>
+      </footer>
+    </main>
+  </body>
 </html>

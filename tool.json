@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "eclipseatlas",
+  "title": "Eclipse Atlas",
+  "description": "Choose a place to find local solar eclipses from 1601 to 2100. Replay the Moon crossing the Sun and follow the shadow across Earth.",
+  "category": "field-kit",
+  "tags": [
+    "solar eclipse",
+    "totality",
+    "annular",
+    "Moon",
+    "astronomy",
+    "Canada",
+    "shadow",
+    "history"
+  ],
+  "icon": "telescope",
+  "url": "/eclipseatlas/",
+  "source": "https://github.com/jsdyer/eclipseatlas",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "NASA eclipse predictions support local geometric estimates. Timing and the edge of totality are approximate."
   }
 }
